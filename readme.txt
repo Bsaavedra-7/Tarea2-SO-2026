@@ -27,9 +27,9 @@ Parametros:
 
 EJEMPLOS DE EJECUCION (PRUEBAS E1 Y E2)
 
-./rw cond lectores 6 2 100 500 200
-./rw cond escritores 6 2 100 500 200
-./rw cond fifo 6 2 100 500 200
-./rw atomic escritores 6 2 100 500 200
+./rw cond lectores 6 2 100 200 500
+./rw cond escritores 6 2 100 200 500
+./rw cond fifo 6 2 100 200 500
+./rw atomic escritores 6 2 100 200 500
 ./rw cond escritores 8 8 10000 0 0 notraza
 ./rw atomic escritores 8 8 10000 0 0 notraza
