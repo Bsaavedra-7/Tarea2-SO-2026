@@ -15,19 +15,19 @@ void MonitorRW::entrar_lectura() {
     ++lectoras_pendientes;
     anotar(Tipo::Lectora, Accion::Pide, turno);
 
-    cv.wait(lock, [&] {
-        if (escritora_activa) return false;
-        if (politica == Politica::Escritores && escritoras_pendientes > 0) return false;
-        if (politica == Politica::Fifo && turno != siguiente_admision) return false;
-        return true;
-    });
+    while (escritora_activa ||
+           (politica == Politica::Escritores && escritoras_pendientes > 0) ||
+           (politica == Politica::Fifo && turno != siguiente_admision)) {
+        cv.wait(lock);
+    }
 
     --lectoras_pendientes;
     ++lectoras_activas;
     if (politica == Politica::Fifo) ++siguiente_admision;
     if (con_traza && politica == Politica::Fifo) turnos_activos[id_hebra] = turno;
     anotar(Tipo::Lectora, Accion::Entra, turno);
-    cv.notify_all();
+    // En FIFO, la siguiente lectora puede entrar antes de que esta salga.
+    if (politica == Politica::Fifo) cv.notify_all();
 }
 
 void MonitorRW::salir_lectura() {
@@ -45,12 +45,11 @@ void MonitorRW::entrar_escritura() {
     ++escritoras_pendientes;
     anotar(Tipo::Escritora, Accion::Pide, turno);
 
-    cv.wait(lock, [&] {
-        if (escritora_activa || lectoras_activas > 0) return false;
-        if (politica == Politica::Lectores && lectoras_pendientes > 0) return false;
-        if (politica == Politica::Fifo && turno != siguiente_admision) return false;
-        return true;
-    });
+    while (escritora_activa || lectoras_activas > 0 ||
+           (politica == Politica::Lectores && lectoras_pendientes > 0) ||
+           (politica == Politica::Fifo && turno != siguiente_admision)) {
+        cv.wait(lock);
+    }
 
     --escritoras_pendientes;
     escritora_activa = true;
